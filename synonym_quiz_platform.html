@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top 300 Synonyms – Study & Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #151827;
+    --card: #1c2035;
+    --border: #2a3050;
+    --accent: #4f8aff;
+    --accent2: #a259ff;
+    --green: #22d47e;
+    --red: #ff4f6a;
+    --yellow: #ffd166;
+    --text: #e8ecf7;
+    --muted: #7a84a8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d0f1a 0%, #1a1f3a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .progress-bar-wrap { flex: 1; max-width: 320px; margin: 0 24px; }
+  .progress-label { font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .4s ease; border-radius: 99px; }
+  .score-badge { font-family: 'Space Mono', monospace; font-size: .85rem; background: var(--card); border: 1px solid var(--border); border-radius: 99px; padding: 5px 14px; color: var(--yellow); }
+
+  /* ── NAV TABS ── */
+  .tabs { display: flex; gap: 8px; padding: 18px 28px 0; }
+  .tab-btn {
+    padding: 9px 20px; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-family: 'Sora', sans-serif;
+    font-size: .85rem; font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+  /* ── MAIN PANELS ── */
+  .panel { display: none; padding: 24px 28px; }
+  .panel.active { display: block; }
+
+  /* ── STUDY PANEL ── */
+  .category-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .cat-btn {
+    padding: 6px 15px; border-radius: 99px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: .78rem; font-weight: 600;
+    cursor: pointer; transition: all .2s; font-family: 'Sora', sans-serif;
+  }
+  .cat-btn.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+  .cat-btn:hover:not(.active) { border-color: var(--accent2); color: var(--accent2); }
+
+  .search-wrap { margin-bottom: 20px; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 11px 18px 11px 42px; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'Sora', sans-serif; font-size: .9rem;
+    outline: none; transition: border .2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; }
+
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .word-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; transition: all .2s; cursor: default;
+    animation: fadeIn .3s ease;
+  }
+  .word-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79,138,255,.12); }
+  .word-num { font-family: 'Space Mono', monospace; font-size: .72rem; color: var(--muted); margin-bottom: 4px; }
+  .word-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .word-syns { font-size: .82rem; color: var(--muted); line-height: 1.5; }
+  .word-syns span { display: inline-block; background: rgba(79,138,255,.1); color: var(--text); padding: 2px 8px; border-radius: 99px; margin: 2px 2px 2px 0; font-size: .78rem; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── FLASHCARD PANEL ── */
+  .flashcard-section { max-width: 540px; margin: 0 auto; text-align: center; }
+  .fc-counter { font-size: .8rem; color: var(--muted); margin-bottom: 16px; font-family: 'Space Mono', monospace; }
+  .flashcard {
+    background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+    min-height: 220px; padding: 40px 32px; cursor: pointer;
+    transition: transform .6s; transform-style: preserve-3d; position: relative;
+    margin-bottom: 20px; user-select: none;
+  }
+  .flashcard.flipped { border-color: var(--green); }
+  .fc-front, .fc-back { backface-visibility: hidden; }
+  .fc-back { display: none; }
+  .flashcard.flipped .fc-front { display: none; }
+  .flashcard.flipped .fc-back { display: block; }
+  .fc-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .fc-word { font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .fc-hint { font-size: .82rem; color: var(--muted); margin-top: 10px; }
+  .fc-syns { font-size: 1rem; color: var(--text); line-height: 1.8; }
+  .fc-syns strong { color: var(--green); font-size: 1.1rem; }
+  .fc-controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .fc-btn {
+    padding: 10px 24px; border-radius: 99px; border: none; font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: .85rem; cursor: pointer; transition: all .2s;
+  }
+  .fc-btn.prev { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .fc-btn.next { background: var(--accent); color: #fff; }
+  .fc-btn.shuffle { background: var(--surface); color: var(--accent2); border: 1px solid var(--accent2); }
+  .fc-btn:hover { opacity: .85; transform: scale(1.04); }
+
+  /* ── QUIZ PANEL ── */
+  .quiz-setup { text-align: center; max-width: 480px; margin: 0 auto; padding: 20px 0; }
+  .quiz-setup h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+  .quiz-setup p { color: var(--muted); margin-bottom: 24px; font-size: .9rem; }
+  .setup-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; text-align: left; }
+  .setup-row label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+  .setup-row select, .setup-row input {
+    width: 100%; padding: 10px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'Sora', sans-serif; font-size: .9rem; outline: none;
+  }
+  .start-btn {
+    padding: 14px 40px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 99px; color: #fff; font-family: 'Sora', sans-serif;
+    font-size: 1rem; font-weight: 800; cursor: pointer; transition: all .2s; letter-spacing: .3px;
+  }
+  .start-btn:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(79,138,255,.3); }
+
+  .quiz-active { max-width: 600px; margin: 0 auto; }
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .quiz-qnum { font-family: 'Space Mono', monospace; font-size: .8rem; color: var(--muted); }
+  .quiz-score-live { font-family: 'Space Mono', monospace; font-size: .85rem; color: var(--yellow); }
+  .quiz-progress { height: 4px; background: var(--border); border-radius: 99px; margin-bottom: 28px; overflow: hidden; }
+  .quiz-prog-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); transition: width .4s; }
+
+  .question-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; margin-bottom: 20px; }
+  .q-type-badge { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; background: rgba(162,89,255,.15); color: var(--accent2); margin-bottom: 12px; }
+  .q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; }
+  .q-word { color: var(--accent); font-size: 1.3rem; font-weight: 800; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .opt-btn {
+    padding: 13px 16px; background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'Sora', sans-serif;
+    font-size: .88rem; font-weight: 500; cursor: pointer; text-align: left; transition: all .2s; line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(79,138,255,.08); }
+  .opt-btn.correct { border-color: var(--green)!important; background: rgba(34,212,126,.12)!important; color: var(--green)!important; }
+  .opt-btn.wrong { border-color: var(--red)!important; background: rgba(255,79,106,.1)!important; color: var(--red)!important; }
+  .opt-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    border-radius: var(--radius); padding: 14px 18px; margin-top: 12px;
+    font-size: .88rem; line-height: 1.6; display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn .3s ease; }
+  .feedback-box.correct { background: rgba(34,212,126,.1); border: 1px solid rgba(34,212,126,.3); color: var(--green); }
+  .feedback-box.wrong { background: rgba(255,79,106,.08); border: 1px solid rgba(255,79,106,.25); color: #ff8fa0; }
+  .next-q-btn {
+    width: 100%; padding: 13px; background: var(--accent); border: none; border-radius: var(--radius);
+    color: #fff; font-family: 'Sora', sans-serif; font-weight: 700; font-size: .95rem;
+    cursor: pointer; transition: all .2s; display: none;
+  }
+  .next-q-btn.show { display: block; animation: fadeIn .3s ease; }
+  .next-q-btn:hover { opacity: .88; }
+
+  /* ── RESULTS ── */
+  .results-panel { text-align: center; max-width: 480px; margin: 0 auto; padding: 24px 0; display: none; }
+  .results-panel.show { display: block; animation: fadeIn .5s ease; }
+  .result-circle {
+    width: 130px; height: 130px; border-radius: 50%; margin: 0 auto 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 4px solid var(--green);
+  }
+  .result-circle.bad { border-color: var(--red); }
+  .result-circle.mid { border-color: var(--yellow); }
+  .result-pct { font-size: 2rem; font-weight: 800; color: var(--green); }
+  .result-circle.bad .result-pct { color: var(--red); }
+  .result-circle.mid .result-pct { color: var(--yellow); }
+  .result-label { font-size: .72rem; color: var(--muted); }
+  .result-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+  .result-sub { color: var(--muted); margin-bottom: 28px; font-size: .9rem; }
+  .result-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 28px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 20px; text-align: center; }
+  .stat-val { font-size: 1.4rem; font-weight: 800; font-family: 'Space Mono', monospace; }
+  .stat-val.g { color: var(--green); }
+  .stat-val.r { color: var(--red); }
+  .stat-lbl { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+  .restart-btn {
+    padding: 13px 36px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 99px; color: #fff; font-family: 'Sora', sans-serif;
+    font-size: .95rem; font-weight: 700; cursor: pointer; transition: all .2s; margin: 6px;
+  }
+  .restart-btn:hover { transform: scale(1.04); }
+  .review-list { margin-top: 24px; text-align: left; }
+  .review-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 8px; }
+  .review-item.wrong-r { border-left: 3px solid var(--red); }
+  .review-item.correct-r { border-left: 3px solid var(--green); }
+  .review-q { font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+  .review-a { font-size: .88rem; font-weight: 600; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--card); border: 1px solid var(--border); border-radius: 99px;
+    padding: 10px 24px; font-size: .85rem; font-weight: 600; color: var(--text);
+    transition: transform .3s ease, opacity .3s; opacity: 0; z-index: 999; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* responsive */
+  @media(max-width: 600px) {
+    .options { grid-template-columns: 1fr; }
+    .word-grid { grid-template-columns: 1fr; }
+    .result-stats { flex-direction: column; align-items: center; }
+    header { flex-wrap: wrap; gap: 8px; }
+    .progress-bar-wrap { max-width: 100%; margin: 0; flex: auto; width: 100%; order: 3; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Xplore<span>Mindz</span> · Synonyms</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label" id="progressLabel">Study progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="score-badge" id="headerScore">Score: 0</div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('study')">📚 Study</button>
+  <button class="tab-btn" onclick="showTab('flashcard')">🃏 Flashcards</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🎯 Quiz</button>
+</div>
+
+<!-- STUDY PANEL -->
+<div class="panel active" id="panel-study">
+  <div class="category-filters" id="catFilters"></div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search any word or synonym…" oninput="filterWords()">
+  </div>
+  <div class="word-grid" id="wordGrid"></div>
+</div>
+
+<!-- FLASHCARD PANEL -->
+<div class="panel" id="panel-flashcard">
+  <div class="flashcard-section">
+    <div class="fc-counter" id="fcCounter">Card 1 of 300</div>
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="fc-front">
+        <div class="fc-label">Word</div>
+        <div class="fc-word" id="fcWord">—</div>
+        <div class="fc-hint">Tap to reveal synonyms</div>
+      </div>
+      <div class="fc-back">
+        <div class="fc-label">Synonyms for</div>
+        <div class="fc-word" id="fcWordBack" style="font-size:1.3rem;margin-bottom:12px;">—</div>
+        <div class="fc-syns" id="fcSyns">—</div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="fc-btn prev" onclick="fcNav(-1)">← Prev</button>
+      <button class="fc-btn shuffle" onclick="fcShuffle()">🔀 Shuffle</button>
+      <button class="fc-btn next" onclick="fcNav(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PANEL -->
+<div class="panel" id="panel-quiz">
+  <div class="quiz-setup" id="quizSetup">
+    <h2>🎯 Synonym Quiz</h2>
+    <p>Test your knowledge! Choose settings and start when you're ready.</p>
+    <div class="setup-options">
+      <div class="setup-row">
+        <label>Number of questions</label>
+        <select id="qCount">
+          <option value="10">10 questions</option>
+          <option value="20" selected>20 questions</option>
+          <option value="30">30 questions</option>
+          <option value="50">50 questions</option>
+          <option value="300">All 300</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label>Category</label>
+        <select id="qCat">
+          <option value="all">All categories</option>
+          <option value="Adjectives">Adjectives (1–40)</option>
+          <option value="Verbs">Verbs (41–100)</option>
+          <option value="Vocabulary">Vocabulary (101–160)</option>
+          <option value="Concepts">Concepts (161–200)</option>
+          <option value="Society">Society (201–240)</option>
+          <option value="Emotions">Emotions (221–260)</option>
+          <option value="Nature">Nature (261–280)</option>
+          <option value="Time">Time (281–300)</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label>Question type</label>
+        <select id="qType">
+          <option value="mixed">Mixed</option>
+          <option value="mcq">Multiple Choice</option>
+          <option value="whichword">Which word matches?</option>
+        </select>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Start Quiz 🚀</button>
+  </div>
+
+  <div class="quiz-active" id="quizActive" style="display:none;">
+    <div class="quiz-header">
+      <span class="quiz-qnum" id="qNumLabel">Q 1 / 20</span>
+      <span class="quiz-score-live" id="qScoreLive">✅ 0 &nbsp; ❌ 0</span>
+    </div>
+    <div class="quiz-progress"><div class="quiz-prog-fill" id="qProgFill" style="width:0%"></div></div>
+    <div class="question-card">
+      <div class="q-type-badge" id="qTypeBadge">MCQ</div>
+      <div class="q-text" id="qText">Loading…</div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+    <button class="next-q-btn" id="nextQBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <div class="results-panel" id="resultsPanel">
+    <div class="result-circle" id="resultCircle">
+      <div class="result-pct" id="resultPct">0%</div>
+      <div class="result-label">Score</div>
+    </div>
+    <div class="result-title" id="resultTitle">Well done!</div>
+    <div class="result-sub" id="resultSub">You completed the quiz.</div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="stat-val g" id="rCorrect">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-val r" id="rWrong">0</div><div class="stat-lbl">Wrong</div></div>
+      <div class="stat-box"><div class="stat-val" id="rTotal" style="color:var(--accent)">0</div><div class="stat-lbl">Total</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">🔁 Try Again</button>
+    <button class="restart-btn" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" onclick="showTab('study')">📚 Back to Study</button>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ───────────── DATA ─────────────
+const synonyms = [
+  // 1–20 Adjectives
+  {n:1,w:"Important",s:["Crucial","Vital","Essential","Significant"],cat:"Adjectives"},
+  {n:2,w:"Increase",s:["Rise","Grow","Expand","Escalate"],cat:"Adjectives"},
+  {n:3,w:"Decrease",s:["Reduce","Decline","Diminish","Lessen"],cat:"Adjectives"},
+  {n:4,w:"Improve",s:["Enhance","Boost","Refine","Upgrade"],cat:"Adjectives"},
+  {n:5,w:"Big",s:["Huge","Massive","Enormous","Immense"],cat:"Adjectives"},
+  {n:6,w:"Small",s:["Tiny","Miniature","Petite","Slight"],cat:"Adjectives"},
+  {n:7,w:"Rich",s:["Wealthy","Affluent","Prosperous","Well-off"],cat:"Adjectives"},
+  {n:8,w:"Poor",s:["Needy","Impoverished","Destitute","Penniless"],cat:"Adjectives"},
+  {n:9,w:"Easy",s:["Simple","Effortless","Straightforward","Uncomplicated"],cat:"Adjectives"},
+  {n:10,w:"Difficult",s:["Hard","Challenging","Demanding","Arduous"],cat:"Adjectives"},
+  {n:11,w:"Fast",s:["Quick","Rapid","Swift","Speedy"],cat:"Adjectives"},
+  {n:12,w:"Slow",s:["Sluggish","Gradual","Leisurely","Unhurried"],cat:"Adjectives"},
+  {n:13,w:"Happy",s:["Joyful","Cheerful","Content","Delighted"],cat:"Adjectives"},
+  {n:14,w:"Sad",s:["Miserable","Gloomy","Downcast","Depressed"],cat:"Adjectives"},
+  {n:15,w:"Interesting",s:["Fascinating","Engaging","Captivating","Intriguing"],cat:"Adjectives"},
+  {n:16,w:"Boring",s:["Dull","Tedious","Monotonous","Uninspiring"],cat:"Adjectives"},
+  {n:17,w:"Beautiful",s:["Gorgeous","Stunning","Attractive","Lovely"],cat:"Adjectives"},
+  {n:18,w:"Ugly",s:["Unattractive","Hideous","Unsightly","Plain"],cat:"Adjectives"},
+  {n:19,w:"Strong",s:["Powerful","Sturdy","Robust","Resilient"],cat:"Adjectives"},
+  {n:20,w:"Weak",s:["Fragile","Feeble","Frail","Delicate"],cat:"Adjectives"},
+  // 21–40
+  {n:21,w:"Begin",s:["Start","Commence","Initiate","Launch"],cat:"Adjectives"},
+  {n:22,w:"End",s:["Finish","Conclude","Terminate","Cease"],cat:"Adjectives"},
+  {n:23,w:"Old",s:["Ancient","Elderly","Aged","Antiquated"],cat:"Adjectives"},
+  {n:24,w:"Young",s:["Youthful","Juvenile","Adolescent","Fresh"],cat:"Adjectives"},
+  {n:25,w:"Modern",s:["Contemporary","Current","Up-to-date","New"],cat:"Adjectives"},
+  {n:26,w:"Traditional",s:["Conventional","Customary","Classic","Time-honored"],cat:"Adjectives"},
+  {n:27,w:"Cheap",s:["Inexpensive","Low-cost","Affordable","Budget"],cat:"Adjectives"},
+  {n:28,w:"Expensive",s:["Costly","Pricey","High-priced","Overpriced"],cat:"Adjectives"},
+  {n:29,w:"Safe",s:["Secure","Protected","Harmless","Risk-free"],cat:"Adjectives"},
+  {n:30,w:"Dangerous",s:["Hazardous","Risky","Perilous","Unsafe"],cat:"Adjectives"},
+  {n:31,w:"Famous",s:["Well-known","Renowned","Notable","Celebrated"],cat:"Adjectives"},
+  {n:32,w:"Unknown",s:["Obscure","Unfamiliar","Anonymous","Nameless"],cat:"Adjectives"},
+  {n:33,w:"Common",s:["Usual","Frequent","Ordinary","Widespread"],cat:"Adjectives"},
+  {n:34,w:"Rare",s:["Unusual","Infrequent","Scarce","Exceptional"],cat:"Adjectives"},
+  {n:35,w:"Helpful",s:["Supportive","Useful","Cooperative","Beneficial"],cat:"Adjectives"},
+  {n:36,w:"Harmful",s:["Damaging","Dangerous","Injurious","Detrimental"],cat:"Adjectives"},
+  {n:37,w:"Clean",s:["Neat","Tidy","Spotless","Hygienic"],cat:"Adjectives"},
+  {n:38,w:"Dirty",s:["Polluted","Messy","Contaminated","Filthy"],cat:"Adjectives"},
+  {n:39,w:"Polite",s:["Courteous","Respectful","Well-mannered","Civil"],cat:"Adjectives"},
+  {n:40,w:"Rude",s:["Impolite","Ill-mannered","Disrespectful","Abrupt"],cat:"Adjectives"},
+  // 41–60 Verbs/Speaking
+  {n:41,w:"Honest",s:["Truthful","Sincere","Trustworthy","Upright"],cat:"Verbs"},
+  {n:42,w:"Dishonest",s:["Deceitful","Untruthful","Untrustworthy","Fraudulent"],cat:"Verbs"},
+  {n:43,w:"Kind",s:["Nice","Gentle","Caring","Compassionate"],cat:"Verbs"},
+  {n:44,w:"Cruel",s:["Mean","Harsh","Brutal","Heartless"],cat:"Verbs"},
+  {n:45,w:"Busy",s:["Active","Occupied","Engaged","Hectic"],cat:"Verbs"},
+  {n:46,w:"Lazy",s:["Idle","Inactive","Sluggish","Lethargic"],cat:"Verbs"},
+  {n:47,w:"Noisy",s:["Loud","Boisterous","Rowdy","Clamorous"],cat:"Verbs"},
+  {n:48,w:"Quiet",s:["Silent","Calm","Peaceful","Hushed"],cat:"Verbs"},
+  {n:49,w:"Healthy",s:["Fit","Well","Strong","Robust"],cat:"Verbs"},
+  {n:50,w:"Sick",s:["Ill","Unwell","Ailing","Diseased"],cat:"Verbs"},
+  {n:51,w:"Think",s:["Consider","Ponder","Reflect","Contemplate"],cat:"Verbs"},
+  {n:52,w:"Say",s:["Speak","Declare","Express","Announce"],cat:"Verbs"},
+  {n:53,w:"Tell",s:["Inform","Notify","Explain","Reveal"],cat:"Verbs"},
+  {n:54,w:"Ask",s:["Inquire","Request","Query","Question"],cat:"Verbs"},
+  {n:55,w:"Answer",s:["Respond","Reply","Acknowledge","Return"],cat:"Verbs"},
+  {n:56,w:"See",s:["View","Observe","Notice","Witness"],cat:"Verbs"},
+  {n:57,w:"Look",s:["Glance","Gaze","Peek","Stare"],cat:"Verbs"},
+  {n:58,w:"Watch",s:["Monitor","Observe","Check","View"],cat:"Verbs"},
+  {n:59,w:"Hear",s:["Listen","Perceive","Detect","Catch"],cat:"Verbs"},
+  {n:60,w:"Speak",s:["Talk","Converse","Communicate","Articulate"],cat:"Verbs"},
+  // 61–80
+  {n:61,w:"Write",s:["Compose","Record","Inscribe","Draft"],cat:"Verbs"},
+  {n:62,w:"Read",s:["Peruse","Browse","Study","Scan"],cat:"Verbs"},
+  {n:63,w:"Walk",s:["Stroll","Wander","Hike","March"],cat:"Verbs"},
+  {n:64,w:"Run",s:["Sprint","Jog","Race","Dash"],cat:"Verbs"},
+  {n:65,w:"Sit",s:["Rest","Perch","Settle","Squat"],cat:"Verbs"},
+  {n:66,w:"Stand",s:["Rise","Upright","Get up","Straighten"],cat:"Verbs"},
+  {n:67,w:"Eat",s:["Consume","Devour","Ingest","Munch"],cat:"Verbs"},
+  {n:68,w:"Drink",s:["Sip","Gulp","Swallow","Imbibe"],cat:"Verbs"},
+  {n:69,w:"Sleep",s:["Nap","Slumber","Doze","Rest"],cat:"Verbs"},
+  {n:70,w:"Wake",s:["Arise","Get up","Awaken","Stir"],cat:"Verbs"},
+  {n:71,w:"Buy",s:["Purchase","Acquire","Obtain","Procure"],cat:"Verbs"},
+  {n:72,w:"Sell",s:["Trade","Market","Offer","Exchange"],cat:"Verbs"},
+  {n:73,w:"Build",s:["Construct","Assemble","Erect","Create"],cat:"Verbs"},
+  {n:74,w:"Break",s:["Shatter","Crack","Smash","Ruin"],cat:"Verbs"},
+  {n:75,w:"Repair",s:["Fix","Mend","Restore","Rebuild"],cat:"Verbs"},
+  {n:76,w:"Open",s:["Unlock","Uncover","Expose","Reveal"],cat:"Verbs"},
+  {n:77,w:"Close",s:["Shut","Seal","Conclude","Finish"],cat:"Verbs"},
+  {n:78,w:"Win",s:["Triumph","Succeed","Prevail","Conquer"],cat:"Verbs"},
+  {n:79,w:"Lose",s:["Fail","Miss","Fall","Surrender"],cat:"Verbs"},
+  {n:80,w:"Teach",s:["Educate","Instruct","Train","Tutor"],cat:"Verbs"},
+  // 81–100
+  {n:81,w:"Learn",s:["Study","Acquire","Understand","Master"],cat:"Verbs"},
+  {n:82,w:"Grow",s:["Expand","Develop","Increase","Rise"],cat:"Verbs"},
+  {n:83,w:"Shrink",s:["Decrease","Contract","Diminish","Lessen"],cat:"Verbs"},
+  {n:84,w:"Love",s:["Adore","Cherish","Treasure","Care for"],cat:"Verbs"},
+  {n:85,w:"Hate",s:["Dislike","Loathe","Detest","Despise"],cat:"Verbs"},
+  {n:86,w:"Live",s:["Reside","Inhabit","Dwell","Exist"],cat:"Verbs"},
+  {n:87,w:"Die",s:["Pass away","Decease","Perish","Expire"],cat:"Verbs"},
+  {n:88,w:"Travel",s:["Journey","Tour","Voyage","Explore"],cat:"Verbs"},
+  {n:89,w:"Stay",s:["Remain","Reside","Dwell","Settle"],cat:"Verbs"},
+  {n:90,w:"Work",s:["Labor","Operate","Perform","Function"],cat:"Verbs"},
+  {n:91,w:"Play",s:["Frolic","Amuse","Entertain","Engage"],cat:"Verbs"},
+  {n:92,w:"Need",s:["Require","Demand","Necessitate","Crave"],cat:"Verbs"},
+  {n:93,w:"Want",s:["Desire","Wish","Long for","Yearn"],cat:"Verbs"},
+  {n:94,w:"Try",s:["Attempt","Endeavor","Strive","Seek"],cat:"Verbs"},
+  {n:95,w:"Use",s:["Utilize","Employ","Apply","Operate"],cat:"Verbs"},
+  {n:96,w:"Forget",s:["Overlook","Omit","Disregard","Neglect"],cat:"Verbs"},
+  {n:97,w:"Remember",s:["Recall","Recollect","Retain","Reminisce"],cat:"Verbs"},
+  {n:98,w:"Believe",s:["Trust","Accept","Assume","Suppose"],cat:"Verbs"},
+  {n:99,w:"Doubt",s:["Distrust","Suspect","Question","Disbelieve"],cat:"Verbs"},
+  {n:100,w:"Change",s:["Alter","Modify","Adjust","Transform"],cat:"Verbs"},
+  // 101–140 Vocabulary/Concepts
+  {n:101,w:"Solution",s:["Answer","Resolution","Fix","Remedy"],cat:"Vocabulary"},
+  {n:102,w:"Result",s:["Outcome","Consequence","Effect","Product"],cat:"Vocabulary"},
+  {n:103,w:"Reason",s:["Cause","Basis","Ground","Motive"],cat:"Vocabulary"},
+  {n:104,w:"Evidence",s:["Proof","Support","Data","Indication"],cat:"Vocabulary"},
+  {n:105,w:"Research",s:["Study","Investigation","Exploration","Analysis"],cat:"Vocabulary"},
+  {n:106,w:"Information",s:["Data","Details","Knowledge","Facts"],cat:"Vocabulary"},
+  {n:107,w:"Education",s:["Learning","Schooling","Instruction","Teaching"],cat:"Vocabulary"},
+  {n:108,w:"Student",s:["Pupil","Learner","Trainee","Scholar"],cat:"Vocabulary"},
+  {n:109,w:"Teacher",s:["Instructor","Tutor","Mentor","Educator"],cat:"Vocabulary"},
+  {n:110,w:"School",s:["Academy","Institution","College","University"],cat:"Vocabulary"},
+  {n:111,w:"Job",s:["Work","Occupation","Profession","Career"],cat:"Vocabulary"},
+  {n:112,w:"Company",s:["Business","Firm","Enterprise","Organization"],cat:"Vocabulary"},
+  {n:113,w:"Manager",s:["Director","Boss","Executive","Administrator"],cat:"Vocabulary"},
+  {n:114,w:"Employee",s:["Worker","Staff","Assistant","Personnel"],cat:"Vocabulary"},
+  {n:115,w:"Salary",s:["Wage","Income","Earnings","Pay"],cat:"Vocabulary"},
+  {n:116,w:"Meeting",s:["Gathering","Conference","Session","Assembly"],cat:"Vocabulary"},
+  {n:117,w:"Transport",s:["Travel","Transit","Movement","Conveyance"],cat:"Vocabulary"},
+  {n:118,w:"Car",s:["Vehicle","Automobile","Transport","Motorcar"],cat:"Vocabulary"},
+  {n:119,w:"Train",s:["Railway","Locomotive","Transit","Carriage"],cat:"Vocabulary"},
+  {n:120,w:"Plane",s:["Aircraft","Jet","Airliner","Aeroplane"],cat:"Vocabulary"},
+  {n:121,w:"Travel",s:["Journey","Tour","Trip","Expedition"],cat:"Vocabulary"},
+  {n:122,w:"Trip",s:["Excursion","Outing","Voyage","Getaway"],cat:"Vocabulary"},
+  {n:123,w:"Home",s:["House","Residence","Dwelling","Apartment"],cat:"Vocabulary"},
+  {n:124,w:"City",s:["Town","Urban area","Municipality","Metropolis"],cat:"Vocabulary"},
+  {n:125,w:"Village",s:["Hamlet","Countryside","Rural area","Settlement"],cat:"Vocabulary"},
+  {n:126,w:"Market",s:["Bazaar","Fair","Store","Trade place"],cat:"Vocabulary"},
+  {n:127,w:"Shop",s:["Store","Outlet","Stall","Boutique"],cat:"Vocabulary"},
+  {n:128,w:"Food",s:["Meal","Dish","Cuisine","Nutrition"],cat:"Vocabulary"},
+  {n:129,w:"Drink",s:["Beverage","Refreshment","Fluid","Liquid"],cat:"Vocabulary"},
+  {n:130,w:"Water",s:["H2O","Liquid","Freshwater","Drink"],cat:"Vocabulary"},
+  {n:131,w:"Health",s:["Wellness","Fitness","Well-being","Condition"],cat:"Vocabulary"},
+  {n:132,w:"Disease",s:["Illness","Sickness","Infection","Disorder"],cat:"Vocabulary"},
+  {n:133,w:"Doctor",s:["Physician","Medic","Specialist","Surgeon"],cat:"Vocabulary"},
+  {n:134,w:"Hospital",s:["Clinic","Medical center","Infirmary","Facility"],cat:"Vocabulary"},
+  {n:135,w:"Environment",s:["Surroundings","Nature","Ecosystem","Habitat"],cat:"Vocabulary"},
+  {n:136,w:"Pollution",s:["Contamination","Waste","Impurity","Dirtiness"],cat:"Vocabulary"},
+  {n:137,w:"Climate",s:["Weather","Atmosphere","Temperature","Conditions"],cat:"Vocabulary"},
+  {n:138,w:"Technology",s:["Innovation","Machinery","Equipment","Tools"],cat:"Vocabulary"},
+  {n:139,w:"Internet",s:["Web","Online network","Cyberspace","Net"],cat:"Vocabulary"},
+  {n:140,w:"Computer",s:["PC","Device","Machine","System"],cat:"Vocabulary"},
+  // 141–160 Explain/Verbs
+  {n:141,w:"Explain",s:["Clarify","Describe","Illustrate","Define"],cat:"Vocabulary"},
+  {n:142,w:"Confuse",s:["Puzzle","Perplex","Bewilder","Baffle"],cat:"Vocabulary"},
+  {n:143,w:"Cry",s:["Weep","Sob","Mourn","Shed tears"],cat:"Vocabulary"},
+  {n:144,w:"Laugh",s:["Giggle","Chuckle","Snicker","Roar"],cat:"Vocabulary"},
+  {n:145,w:"Win",s:["Succeed","Triumph","Prevail","Overcome"],cat:"Vocabulary"},
+  {n:146,w:"Fail",s:["Lose","Fall","Collapse","Flop"],cat:"Vocabulary"},
+  {n:147,w:"Get",s:["Acquire","Receive","Obtain","Gain"],cat:"Vocabulary"},
+  {n:148,w:"Give up",s:["Surrender","Quit","Abandon","Relinquish"],cat:"Vocabulary"},
+  {n:149,w:"Come",s:["Arrive","Approach","Enter","Appear"],cat:"Vocabulary"},
+  {n:150,w:"Go",s:["Leave","Depart","Exit","Move"],cat:"Vocabulary"},
+  {n:151,w:"Develop",s:["Advance","Improve","Evolve","Expand"],cat:"Vocabulary"},
+  {n:152,w:"Prevent",s:["Stop","Avoid","Hinder","Block"],cat:"Vocabulary"},
+  {n:153,w:"Cause",s:["Trigger","Lead to","Generate","Result in"],cat:"Vocabulary"},
+  {n:154,w:"Effect",s:["Outcome","Result","Impact","Consequence"],cat:"Vocabulary"},
+  {n:155,w:"Danger",s:["Risk","Hazard","Threat","Peril"],cat:"Vocabulary"},
+  {n:156,w:"Safety",s:["Security","Protection","Care","Shelter"],cat:"Vocabulary"},
+  {n:157,w:"Opinion",s:["View","Thought","Belief","Perspective"],cat:"Vocabulary"},
+  {n:158,w:"Idea",s:["Concept","Notion","Thought","Insight"],cat:"Vocabulary"},
+  {n:159,w:"Method",s:["Technique","Approach","Strategy","Process"],cat:"Vocabulary"},
+  {n:160,w:"Problem",s:["Issue","Difficulty","Complication","Challenge"],cat:"Vocabulary"},
+  // 161–200 Concepts
+  {n:161,w:"Solution",s:["Answer","Resolution","Fix","Remedy"],cat:"Concepts"},
+  {n:162,w:"Result",s:["Outcome","Consequence","Effect","Product"],cat:"Concepts"},
+  {n:163,w:"Reason",s:["Cause","Basis","Ground","Motive"],cat:"Concepts"},
+  {n:164,w:"Evidence",s:["Proof","Support","Data","Indication"],cat:"Concepts"},
+  {n:165,w:"Research",s:["Study","Investigation","Exploration","Analysis"],cat:"Concepts"},
+  {n:166,w:"Information",s:["Data","Details","Knowledge","Facts"],cat:"Concepts"},
+  {n:167,w:"Education",s:["Learning","Schooling","Instruction","Teaching"],cat:"Concepts"},
+  {n:168,w:"Student",s:["Pupil","Learner","Trainee","Scholar"],cat:"Concepts"},
+  {n:169,w:"Teacher",s:["Instructor","Tutor","Mentor","Educator"],cat:"Concepts"},
+  {n:170,w:"School",s:["Academy","Institution","College","University"],cat:"Concepts"},
+  {n:171,w:"Job",s:["Work","Occupation","Profession","Career"],cat:"Concepts"},
+  {n:172,w:"Company",s:["Business","Firm","Enterprise","Organization"],cat:"Concepts"},
+  {n:173,w:"Manager",s:["Director","Boss","Executive","Administrator"],cat:"Concepts"},
+  {n:174,w:"Employee",s:["Worker","Staff","Assistant","Personnel"],cat:"Concepts"},
+  {n:175,w:"Salary",s:["Wage","Income","Earnings","Pay"],cat:"Concepts"},
+  {n:176,w:"Meeting",s:["Gathering","Conference","Session","Assembly"],cat:"Concepts"},
+  {n:177,w:"Transport",s:["Travel","Transit","Movement","Conveyance"],cat:"Concepts"},
+  {n:178,w:"Car",s:["Vehicle","Automobile","Transport","Motorcar"],cat:"Concepts"},
+  {n:179,w:"Train",s:["Railway","Locomotive","Transit","Carriage"],cat:"Concepts"},
+  {n:180,w:"Plane",s:["Aircraft","Jet","Airliner","Aeroplane"],cat:"Concepts"},
+  // 181–200
+  {n:181,w:"Travel",s:["Journey","Tour","Trip","Expedition"],cat:"Concepts"},
+  {n:182,w:"Trip",s:["Excursion","Outing","Voyage","Getaway"],cat:"Concepts"},
+  {n:183,w:"Home",s:["House","Residence","Dwelling","Apartment"],cat:"Concepts"},
+  {n:184,w:"City",s:["Town","Urban area","Municipality","Metropolis"],cat:"Concepts"},
+  {n:185,w:"Village",s:["Hamlet","Countryside","Rural area","Settlement"],cat:"Concepts"},
+  {n:186,w:"Market",s:["Bazaar","Fair","Store","Trade place"],cat:"Concepts"},
+  {n:187,w:"Shop",s:["Store","Outlet","Stall","Boutique"],cat:"Concepts"},
+  {n:188,w:"Food",s:["Meal","Dish","Cuisine","Nutrition"],cat:"Concepts"},
+  {n:189,w:"Drink",s:["Beverage","Refreshment","Fluid","Liquid"],cat:"Concepts"},
+  {n:190,w:"Water",s:["H2O","Liquid","Freshwater","Drink"],cat:"Concepts"},
+  {n:191,w:"Health",s:["Wellness","Fitness","Well-being","Condition"],cat:"Concepts"},
+  {n:192,w:"Disease",s:["Illness","Sickness","Infection","Disorder"],cat:"Concepts"},
+  {n:193,w:"Doctor",s:["Physician","Medic","Specialist","Surgeon"],cat:"Concepts"},
+  {n:194,w:"Hospital",s:["Clinic","Medical center","Infirmary","Facility"],cat:"Concepts"},
+  {n:195,w:"Environment",s:["Surroundings","Nature","Ecosystem","Habitat"],cat:"Concepts"},
+  {n:196,w:"Pollution",s:["Contamination","Waste","Impurity","Dirtiness"],cat:"Concepts"},
+  {n:197,w:"Climate",s:["Weather","Atmosphere","Temperature","Conditions"],cat:"Concepts"},
+  {n:198,w:"Technology",s:["Innovation","Machinery","Equipment","Tools"],cat:"Concepts"},
+  {n:199,w:"Internet",s:["Web","Online network","Cyberspace","Net"],cat:"Concepts"},
+  {n:200,w:"Computer",s:["PC","Device","Machine","System"],cat:"Concepts"},
+  // 201–220 Society
+  {n:201,w:"News",s:["Report","Information","Update","Announcement"],cat:"Society"},
+  {n:202,w:"Media",s:["Press","Journalism","Broadcasting","Communication"],cat:"Society"},
+  {n:203,w:"Advertisement",s:["Commercial","Promotion","Endorsement","Campaign"],cat:"Society"},
+  {n:204,w:"Government",s:["Administration","Authority","Regime","Cabinet"],cat:"Society"},
+  {n:205,w:"Law",s:["Legislation","Rule","Regulation","Statute"],cat:"Society"},
+  {n:206,w:"Crime",s:["Offense","Violation","Felony","Misdeed"],cat:"Society"},
+  {n:207,w:"Punishment",s:["Penalty","Sanction","Sentence","Fine"],cat:"Society"},
+  {n:208,w:"Freedom",s:["Liberty","Independence","Autonomy","Free will"],cat:"Society"},
+  {n:209,w:"Right",s:["Privilege","Entitlement","Liberty","Authority"],cat:"Society"},
+  {n:210,w:"Responsibility",s:["Duty","Obligation","Accountability","Task"],cat:"Society"},
+  {n:211,w:"Population",s:["Inhabitants","Residents","People","Citizens"],cat:"Society"},
+  {n:212,w:"Society",s:["Community","Culture","Public","Civilization"],cat:"Society"},
+  {n:213,w:"Culture",s:["Tradition","Custom","Heritage","Lifestyle"],cat:"Society"},
+  {n:214,w:"Religion",s:["Faith","Belief","Worship","Spirituality"],cat:"Society"},
+  {n:215,w:"Festival",s:["Celebration","Holiday","Ceremony","Event"],cat:"Society"},
+  {n:216,w:"Family",s:["Household","Relatives","Kin","Clan"],cat:"Society"},
+  {n:217,w:"Parent",s:["Guardian","Caregiver","Mother/Father","Elder"],cat:"Society"},
+  {n:218,w:"Child",s:["Kid","Minor","Youngster","Juvenile"],cat:"Society"},
+  {n:219,w:"Friend",s:["Companion","Buddy","Pal","Ally"],cat:"Society"},
+  {n:220,w:"Neighbour",s:["Nearby resident","Adjoining person","Local","Associate"],cat:"Society"},
+  // 221–260 Emotions
+  {n:221,w:"Relationship",s:["Connection","Bond","Association","Link"],cat:"Emotions"},
+  {n:222,w:"Marriage",s:["Union","Wedlock","Partnership","Matrimony"],cat:"Emotions"},
+  {n:223,w:"Divorce",s:["Separation","Break-up","Split","Dissolution"],cat:"Emotions"},
+  {n:224,w:"Emotion",s:["Feeling","Sentiment","Passion","Sensation"],cat:"Emotions"},
+  {n:225,w:"Love",s:["Affection","Devotion","Attachment","Fondness"],cat:"Emotions"},
+  {n:226,w:"Anger",s:["Rage","Fury","Wrath","Outrage"],cat:"Emotions"},
+  {n:227,w:"Fear",s:["Terror","Panic","Anxiety","Dread"],cat:"Emotions"},
+  {n:228,w:"Happiness",s:["Joy","Delight","Contentment","Pleasure"],cat:"Emotions"},
+  {n:229,w:"Sadness",s:["Grief","Sorrow","Misery","Despair"],cat:"Emotions"},
+  {n:230,w:"Success",s:["Achievement","Victory","Accomplishment","Triumph"],cat:"Emotions"},
+  {n:231,w:"Failure",s:["Defeat","Flop","Collapse","Breakdown"],cat:"Emotions"},
+  {n:232,w:"Dream",s:["Goal","Ambition","Aspiration","Vision"],cat:"Emotions"},
+  {n:233,w:"Hope",s:["Expectation","Optimism","Desire","Wish"],cat:"Emotions"},
+  {n:234,w:"Motivation",s:["Drive","Encouragement","Inspiration","Incentive"],cat:"Emotions"},
+  {n:235,w:"Habit",s:["Routine","Practice","Pattern","Custom"],cat:"Emotions"},
+  {n:236,w:"Hobby",s:["Pastime","Leisure activity","Interest","Entertainment"],cat:"Emotions"},
+  {n:237,w:"Sport",s:["Game","Athletics","Competition","Recreation"],cat:"Emotions"},
+  {n:238,w:"Music",s:["Melody","Tune","Rhythm","Sound"],cat:"Emotions"},
+  {n:239,w:"Art",s:["Painting","Drawing","Sculpture","Craft"],cat:"Emotions"},
+  {n:240,w:"Picture",s:["Image","Photo","Portrait","Illustration"],cat:"Emotions"},
+  // 241–260
+  {n:241,w:"Book",s:["Novel","Publication","Volume","Work"],cat:"Emotions"},
+  {n:242,w:"Movie",s:["Film","Cinema","Picture","Feature"],cat:"Emotions"},
+  {n:243,w:"Television",s:["TV","Broadcast","Show","Program"],cat:"Emotions"},
+  {n:244,w:"Radio",s:["Broadcast","Audio","Transmission","FM/AM"],cat:"Emotions"},
+  {n:245,w:"Internet",s:["Web","Online","Network","Cyberspace"],cat:"Emotions"},
+  {n:246,w:"Phone",s:["Mobile","Cellphone","Smartphone","Device"],cat:"Emotions"},
+  {n:247,w:"Message",s:["Text","Notification","Note","Communication"],cat:"Emotions"},
+  {n:248,w:"Letter",s:["Mail","Correspondence","Note","Document"],cat:"Emotions"},
+  {n:249,w:"Exam",s:["Test","Assessment","Evaluation","Quiz"],cat:"Emotions"},
+  {n:250,w:"Result",s:["Grade","Score","Outcome","Performance"],cat:"Emotions"},
+  {n:251,w:"Energy",s:["Power","Strength","Force","Vitality"],cat:"Emotions"},
+  {n:252,w:"Fuel",s:["Gas","Petrol","Diesel","Energy source"],cat:"Emotions"},
+  {n:253,w:"Electricity",s:["Power","Current","Energy","Charge"],cat:"Emotions"},
+  {n:254,w:"Light",s:["Brightness","Illumination","Radiance","Beam"],cat:"Emotions"},
+  {n:255,w:"Dark",s:["Dim","Shadowy","Gloomy","Murky"],cat:"Emotions"},
+  {n:256,w:"Fire",s:["Flame","Blaze","Spark","Heat"],cat:"Emotions"},
+  {n:257,w:"Water",s:["Liquid","Aqua","H2O","Fluid"],cat:"Emotions"},
+  {n:258,w:"Air",s:["Atmosphere","Oxygen","Breeze","Wind"],cat:"Emotions"},
+  {n:259,w:"Earth",s:["Ground","Soil","Land","Terrain"],cat:"Emotions"},
+  {n:260,w:"Sky",s:["Heaven","Atmosphere","Firmament","Airspace"],cat:"Emotions"},
+  // 261–280 Nature
+  {n:261,w:"Tree",s:["Plant","Timber","Wood","Sapling"],cat:"Nature"},
+  {n:262,w:"Flower",s:["Blossom","Bloom","Petal","Bud"],cat:"Nature"},
+  {n:263,w:"Animal",s:["Creature","Beast","Mammal","Wildlife"],cat:"Nature"},
+  {n:264,w:"Bird",s:["Fowl","Avian","Winged animal","Species"],cat:"Nature"},
+  {n:265,w:"Fish",s:["Marine creature","Aquatic life","Seafood","Swimmer"],cat:"Nature"},
+  {n:266,w:"Insect",s:["Bug","Pest","Critter","Creepy-crawly"],cat:"Nature"},
+  {n:267,w:"Mountain",s:["Hill","Peak","Summit","Ridge"],cat:"Nature"},
+  {n:268,w:"River",s:["Stream","Waterway","Brook","Channel"],cat:"Nature"},
+  {n:269,w:"Ocean",s:["Sea","Marine","Deep","Saltwater"],cat:"Nature"},
+  {n:270,w:"Desert",s:["Barren land","Dry area","Wasteland","Dune"],cat:"Nature"},
+  {n:271,w:"Island",s:["Islet","Isle","Landmass","Atoll"],cat:"Nature"},
+  {n:272,w:"Forest",s:["Jungle","Woods","Woodland","Rainforest"],cat:"Nature"},
+  {n:273,w:"Weather",s:["Climate","Condition","Forecast","Atmosphere"],cat:"Nature"},
+  {n:274,w:"Rain",s:["Shower","Drizzle","Downpour","Precipitation"],cat:"Nature"},
+  {n:275,w:"Snow",s:["Flurry","Blizzard","Frost","Ice"],cat:"Nature"},
+  {n:276,w:"Wind",s:["Breeze","Gust","Gale","Draft"],cat:"Nature"},
+  {n:277,w:"Storm",s:["Tempest","Thunderstorm","Cyclone","Hurricane"],cat:"Nature"},
+  {n:278,w:"Sun",s:["Star","Sunshine","Solar","Daylight"],cat:"Nature"},
+  {n:279,w:"Moon",s:["Satellite","Lunar body","Crescent","Orb"],cat:"Nature"},
+  {n:280,w:"Star",s:["Celestial body","Light","Planet","Luminary"],cat:"Nature"},
+  // 281–300 Time
+  {n:281,w:"Time",s:["Moment","Period","Duration","Interval"],cat:"Time"},
+  {n:282,w:"Day",s:["24 hours","Sunlight period","Workday","Date"],cat:"Time"},
+  {n:283,w:"Night",s:["Darkness","Evening","Twilight","Bedtime"],cat:"Time"},
+  {n:284,w:"Morning",s:["Dawn","Sunrise","Early hours","AM"],cat:"Time"},
+  {n:285,w:"Evening",s:["Sunset","Dusk","Nightfall","Late hours"],cat:"Time"},
+  {n:286,w:"Future",s:["Tomorrow","Ahead","Forthcoming","Destiny"],cat:"Time"},
+  {n:287,w:"Past",s:["History","Earlier","Former","Previously"],cat:"Time"},
+  {n:288,w:"Present",s:["Now","Current","Ongoing","Contemporary"],cat:"Time"},
+  {n:289,w:"Early",s:["Beforehand","Premature","Ahead","Prompt"],cat:"Time"},
+  {n:290,w:"Late",s:["Tardy","Delayed","Overdue","Behind"],cat:"Time"},
+  {n:291,w:"Soon",s:["Shortly","Imminently","Quickly","In a while"],cat:"Time"},
+  {n:292,w:"Always",s:["Constantly","Forever","Perpetually","Continually"],cat:"Time"},
+  {n:293,w:"Never",s:["Not ever","At no time","None","No occasion"],cat:"Time"},
+  {n:294,w:"Sometimes",s:["Occasionally","From time to time","Now and then","Periodically"],cat:"Time"},
+  {n:295,w:"Often",s:["Frequently","Regularly","Repeatedly","Commonly"],cat:"Time"},
+  {n:296,w:"Rarely",s:["Seldom","Infrequently","Hardly","Scarcely"],cat:"Time"},
+  {n:297,w:"Now",s:["Currently","At the moment","As of now","At present"],cat:"Time"},
+  {n:298,w:"Then",s:["After that","Subsequently","Later","At that time"],cat:"Time"},
+  {n:299,w:"Next",s:["Following","Upcoming","Subsequent","Later"],cat:"Time"},
+  {n:300,w:"Last",s:["Final","Previous","Ultimate","Past"],cat:"Time"},
+];
+
+// ───────────── STATE ─────────────
+let currentCat = "all";
+let fcIndex = 0;
+let fcOrder = synonyms.map((_,i) => i);
+let quizQuestions = [];
+let qIndex = 0;
+let qCorrect = 0;
+let qWrong = 0;
+let qAnswered = false;
+let reviewLog = [];
+let totalScore = 0;
+
+// ───────────── AUDIO ─────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getCtx() { if(!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+function playTone(freq, type, duration, vol=0.3) {
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(); osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function soundCorrect() {
+  playTone(523, 'sine', 0.15);
+  setTimeout(() => playTone(659, 'sine', 0.15), 100);
+  setTimeout(() => playTone(784, 'sine', 0.25), 200);
+}
+function soundWrong() {
+  playTone(250, 'sawtooth', 0.15, 0.2);
+  setTimeout(() => playTone(200, 'sawtooth', 0.2, 0.2), 120);
+}
+function soundFlip() { playTone(400, 'sine', 0.1, 0.15); }
+function soundStart() {
+  [392, 494, 587].forEach((f,i) => setTimeout(() => playTone(f,'sine',0.12), i*80));
+}
+
+// ───────────── TABS ─────────────
+function showTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if(b.textContent.toLowerCase().includes(tab.substring(0,3))) b.classList.add('active');
+  });
+  if(tab === 'flashcard') renderFlashcard();
+}
+
+// ───────────── STUDY ─────────────
+const cats = ["all", "Adjectives","Verbs","Vocabulary","Concepts","Society","Emotions","Nature","Time"];
+function buildCatFilters() {
+  const f = document.getElementById('catFilters');
+  cats.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (c==='all' ? ' active' : '');
+    b.textContent = c==='all' ? 'All (300)' : c;
+    b.onclick = () => { currentCat=c; document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); filterWords(); };
+    f.appendChild(b);
+  });
+}
+
+function filterWords() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const list = synonyms.filter(item => {
+    const catOk = currentCat==='all' || item.cat===currentCat;
+    const qOk = !q || item.w.toLowerCase().includes(q) || item.s.some(s=>s.toLowerCase().includes(q));
+    return catOk && qOk;
+  });
+  renderGrid(list);
+  updateProgress(list.length);
+}
+
+function renderGrid(list) {
+  const g = document.getElementById('wordGrid');
+  g.innerHTML = '';
+  list.forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'word-card';
+    d.innerHTML = `<div class="word-num">#${item.n} · ${item.cat}</div>
+      <div class="word-title">${item.w}</div>
+      <div class="word-syns">${item.s.map(s=>`<span>${s}</span>`).join('')}</div>`;
+    g.appendChild(d);
+  });
+}
+
+function updateProgress(shown) {
+  const pct = Math.round((shown / 300) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Showing ${shown} / 300 words`;
+}
+
+// ───────────── FLASHCARDS ─────────────
+function renderFlashcard() {
+  const idx = fcOrder[fcIndex];
+  const item = synonyms[idx];
+  document.getElementById('fcCounter').textContent = `Card ${fcIndex+1} of ${fcOrder.length}`;
+  document.getElementById('fcWord').textContent = item.w;
+  document.getElementById('fcWordBack').textContent = item.w;
+  document.getElementById('fcSyns').innerHTML = `<strong>${item.s[0]}</strong><br>${item.s.slice(1).join(' · ')}`;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+}
+
+function flipCard() {
+  soundFlip();
+  document.getElementById('flashcard').classList.toggle('flipped');
+}
+
+function fcNav(dir) {
+  fcIndex = (fcIndex + dir + fcOrder.length) % fcOrder.length;
+  renderFlashcard();
+}
+
+function fcShuffle() {
+  for(let i=fcOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fcOrder[i],fcOrder[j]]=[fcOrder[j],fcOrder[i]];}
+  fcIndex = 0; renderFlashcard();
+  showToast('🔀 Shuffled!');
+}
+
+// ───────────── QUIZ ─────────────
+function getPool() {
+  const cat = document.getElementById('qCat').value;
+  if(cat==='all') return synonyms;
+  const catMap = {
+    'Adjectives': s => s.n <= 40,
+    'Verbs': s => s.n >= 41 && s.n <= 100,
+    'Vocabulary': s => s.n >= 101 && s.n <= 160,
+    'Concepts': s => s.n >= 161 && s.n <= 200,
+    'Society': s => s.n >= 201 && s.n <= 220,
+    'Emotions': s => s.n >= 221 && s.n <= 260,
+    'Nature': s => s.n >= 261 && s.n <= 280,
+    'Time': s => s.n >= 281 && s.n <= 300,
+  };
+  return synonyms.filter(catMap[cat] || (()=>true));
+}
+
+function makeQuestion(item, pool, typeHint) {
+  const types = typeHint==='mcq' ? ['mcq'] : typeHint==='whichword' ? ['whichword'] : ['mcq','mcq','whichword'];
+  const type = types[Math.floor(Math.random()*types.length)];
+
+  // wrong options from pool
+  const others = pool.filter(x => x.n !== item.n);
+  const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+
+  if(type === 'mcq') {
+    const correct = item.s[Math.floor(Math.random()*item.s.length)];
+    const wrongs = shuffle(others).slice(0,3).map(o => o.s[Math.floor(Math.random()*o.s.length)]);
+    const options = shuffle([correct, ...wrongs]);
+    return { type:'mcq', question: `What is a synonym for <span class="q-word">${item.w}</span>?`, options, correct, item };
+  } else {
+    // which word — given a synonym, pick the base word
+    const syn = item.s[Math.floor(Math.random()*item.s.length)];
+    const wrongs = shuffle(others).slice(0,3).map(o => o.w);
+    const options = shuffle([item.w, ...wrongs]);
+    return { type:'whichword', question: `<span class="q-word">"${syn}"</span> is a synonym for which word?`, options, correct: item.w, item };
+  }
+}
+
+function startQuiz() {
+  const pool = getPool();
+  const count = Math.min(parseInt(document.getElementById('qCount').value), pool.length);
+  const typeHint = document.getElementById('qType').value;
+  const shuffled = [...pool].sort(()=>Math.random()-.5).slice(0, count);
+  quizQuestions = shuffled.map(item => makeQuestion(item, pool, typeHint));
+  qIndex = 0; qCorrect = 0; qWrong = 0; reviewLog = [];
+  document.getElementById('quizSetup').style.display = 'none';
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('quizActive').style.display = 'block';
+  soundStart();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[qIndex];
+  qAnswered = false;
+  document.getElementById('qNumLabel').textContent = `Q ${qIndex+1} / ${quizQuestions.length}`;
+  document.getElementById('qScoreLive').textContent = `✅ ${qCorrect}  ❌ ${qWrong}`;
+  document.getElementById('qProgFill').style.width = (qIndex/quizQuestions.length*100) + '%';
+  document.getElementById('qTypeBadge').textContent = q.type==='mcq' ? '📝 MCQ' : '🔍 Which Word?';
+  document.getElementById('qText').innerHTML = q.question;
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = '';
+  q.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn'; b.textContent = opt;
+    b.onclick = () => checkAnswer(opt, b, q);
+    opts.appendChild(b);
+  });
+  document.getElementById('feedbackBox').classList.remove('show');
+  document.getElementById('nextQBtn').classList.remove('show');
+}
+
+function checkAnswer(chosen, btn, q) {
+  if(qAnswered) return;
+  qAnswered = true;
+  const isCorrect = chosen === q.correct;
+  // highlight
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if(b.textContent === q.correct) b.classList.add('correct');
+    else if(b === btn && !isCorrect) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'correct' : 'wrong');
+  if(isCorrect) {
+    qCorrect++;
+    totalScore += 10;
+    document.getElementById('headerScore').textContent = 'Score: ' + totalScore;
+    fb.innerHTML = `✅ Correct! <strong>${q.item.w}</strong> → ${q.item.s.join(', ')}`;
+    soundCorrect();
+  } else {
+    qWrong++;
+    fb.innerHTML = `❌ Oops! The answer was <strong>${q.correct}</strong>. Full synonyms: ${q.item.s.join(', ')}`;
+    soundWrong();
+  }
+  reviewLog.push({ q: q.question.replace(/<[^>]+>/g,''), correct: q.correct, chosen, ok: isCorrect });
+  document.getElementById('nextQBtn').classList.add('show');
+  document.getElementById('qScoreLive').textContent = `✅ ${qCorrect}  ❌ ${qWrong}`;
+}
+
+function nextQuestion() {
+  qIndex++;
+  if(qIndex >= quizQuestions.length) { showResults(); return; }
+  renderQuestion();
+}
+
+function showResults() {
+  document.getElementById('quizActive').style.display = 'none';
+  const panel = document.getElementById('resultsPanel');
+  panel.classList.add('show');
+  const pct = Math.round(qCorrect / quizQuestions.length * 100);
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('rCorrect').textContent = qCorrect;
+  document.getElementById('rWrong').textContent = qWrong;
+  document.getElementById('rTotal').textContent = quizQuestions.length;
+  const circle = document.getElementById('resultCircle');
+  circle.className = 'result-circle ' + (pct >= 70 ? '' : pct >= 40 ? 'mid' : 'bad');
+  document.getElementById('resultTitle').textContent = pct>=80 ? '🏆 Excellent!' : pct>=60 ? '👏 Good Job!' : pct>=40 ? '📖 Keep Studying!' : '💪 Try Again!';
+  document.getElementById('resultSub').textContent = `You scored ${qCorrect} out of ${quizQuestions.length} questions.`;
+  // review
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '<div style="font-size:.85rem;font-weight:700;margin-bottom:12px;color:var(--muted)">Review Log</div>';
+  reviewLog.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'review-item ' + (r.ok ? 'correct-r' : 'wrong-r');
+    d.innerHTML = `<div class="review-q">${r.q}</div><div class="review-a" style="color:${r.ok?'var(--green)':'var(--red)'}">${r.ok?'✅':'❌'} Your answer: ${r.chosen} ${!r.ok?'→ Correct: '+r.correct:''}</div>`;
+    rl.appendChild(d);
+  });
+  // fanfare
+  if(pct >= 70) { soundCorrect(); setTimeout(soundCorrect, 400); }
+}
+
+function restartQuiz() {
+  document.getElementById('resultsPanel').classList.remove('show');
+  document.getElementById('quizSetup').style.display = 'block';
+}
+
+// ───────────── TOAST ─────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ───────────── INIT ─────────────
+buildCatFilters();
+filterWords();
+renderFlashcard();
+</script>
+</body>
+</html>
